@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Issue certificate{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Issuance</span>
+    <h1>Issue a certificate</h1>
+    <p class="muted">Complete every field below. The record is signed and a PDF is generated on submission.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('bulk_issue_page') }}" class="btn btn-outline">Bulk issue instead</a>
+  </div>
+</section>
+
+<section class="container form-layout">
+  <div class="card">
+    <form method="post" action="{{ url_for('issue_page') }}" class="form two-col-form" novalidate>
+      {{ csrf_field() }}
+
+      <div class="field">
+        <label for="student_name">Student full name</label>
+        <input type="text" id="student_name" name="student_name" value="{{ form.get('student_name', '') }}"
+          maxlength="180" required>
+      </div>
+
+      <div class="field">
+        <label for="matric_number">Matriculation number</label>
+        <input type="text" id="matric_number" name="matric_number" value="{{ form.get('matric_number', '') }}"
+          maxlength="40" placeholder="FUTA/2020/1042" required>
+      </div>
+
+      <div class="field">
+        <label for="faculty">Faculty</label>
+        <input type="text" id="faculty" name="faculty" value="{{ form.get('faculty', '') }}" maxlength="180" required>
+      </div>
+
+      <div class="field">
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" value="{{ form.get('department', '') }}" maxlength="180"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="degree">Degree</label>
+        <input type="text" id="degree" name="degree" value="{{ form.get('degree', '') }}" maxlength="180"
+          placeholder="Bachelor of Engineering (B.Eng.)" required>
+      </div>
+
+      <div class="field">
+        <label for="grade">Class of degree</label>
+        <input type="text" id="grade" name="grade" value="{{ form.get('grade', '') }}" maxlength="180"
+          placeholder="First Class Honours" required>
+      </div>
+
+      <div class="field">
+        <label for="year">Academic year</label>
+        <input type="text" id="year" name="year" value="{{ form.get('year', '') }}" maxlength="20"
+          placeholder="2024-2025" required>
+        <span class="field-hint">Format: 2024/2025 or 2024-2025</span>
+      </div>
+
+      <div class="field">
+        <label for="date_issued">Date issued</label>
+        <input type="date" id="date_issued" name="date_issued" value="{{ form.get('date_issued', '') }}" required>
+        <span class="field-hint">Must be today or earlier.</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Issue &amp; sign certificate</button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <aside class="card info-card">
+    <h2>Before you issue</h2>
+    <ul class="check-list">
+      <li>Matriculation numbers are unique per academic year.</li>
+      <li>Student names are printed exactly as entered.</li>
+      <li>The QR code points to <span class="mono">{{ config.PUBLIC_BASE_URL }}/verify/&lt;ID&gt;</span>.</li>
+      <li>PDFs are saved under the instance generated certificates folder.</li>
+    </ul>
+  </aside>
+</section>
+{% endblock %}

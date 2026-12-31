@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Verify a certificate{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Public verification</span>
+    <h1>Verify a certificate</h1>
+    <p class="muted">Enter the certificate ID printed on the award, or scan the QR code on the certificate.</p>
+  </div>
+</section>
+
+<section class="container verify-layout">
+  <div class="card">
+    <form method="get" action="{{ url_for('verify_page') }}" class="form verify-form" novalidate>
+      <div class="field">
+        <label for="cert_id">Certificate ID</label>
+        <input type="text" id="cert_id" name="cert_id" value="{{ cert_id }}" placeholder="PSC12345678" autocomplete="off" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary">Verify certificate</button>
+    </form>
+  </div>
+
+  {% if result %}
+    <div class="verify-result {{ 'is-valid' if result.verified else 'is-invalid' }}">
+      <div class="verify-badge">
+        {% if result.verified %}
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        {% endif %}
+      </div>
+      <div>
+        <h2>{{ 'Certificate verified' if result.verified else 'Certificate not verified' }}</h2>
+        <p>{{ result.message }}</p>
+      </div>
+    </div>
+
+    {% if result.certificate %}
+      <div class="card">
+        <div class="card-head"><h2>Certificate details</h2></div>
+        <dl class="detail-grid">
+          <div><dt>Certificate ID</dt><dd class="mono">{{ result.certificate.cert_id }}</dd></div>
+          <div><dt>Student name</dt><dd>{{ result.certificate.student_name }}</dd></div>
+          <div><dt>Matriculation number</dt><dd>{{ result.certificate.matric_number }}</dd></div>
+          <div><dt>Faculty</dt><dd>{{ result.certificate.faculty }}</dd></div>
+          <div><dt>Department</dt><dd>{{ result.certificate.department }}</dd></div>
+          <div><dt>Degree</dt><dd>{{ result.certificate.degree }}</dd></div>
+          <div><dt>Class of degree</dt><dd>{{ result.certificate.grade }}</dd></div>
+          <div><dt>Academic year</dt><dd>{{ result.certificate.year }}</dd></div>
+          <div><dt>Date issued</dt><dd>{{ helpers.format_date(result.certificate.date_issued) }}</dd></div>
+        </dl>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

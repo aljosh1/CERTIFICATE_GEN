@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Administration</span>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome back, {{ admin.name }}.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('issue_page') }}" class="btn btn-primary">Issue certificate</a>
+    <a href="{{ url_for('bulk_issue_page') }}" class="btn btn-outline">Bulk issue</a>
+  </div>
+</section>
+
+<section class="container stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total certificates</span>
+    <strong class="stat-value">{{ stats.total }}</strong>
+    <span class="stat-meta">in the registry</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Issued individually</span>
+    <strong class="stat-value">{{ stats.by_source.get('individual', 0) }}</strong>
+    <span class="stat-meta">single-record issue</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Issued in bulk</span>
+    <strong class="stat-value">{{ stats.by_source.get('bulk', 0) }}</strong>
+    <span class="stat-meta">Excel upload</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Faculties represented</span>
+    <strong class="stat-value">{{ stats.by_faculty|length }}</strong>
+    <span class="stat-meta">top {{ stats.by_faculty|length }} listed</span>
+  </div>
+</section>
+
+<section class="container two-col">
+  <div class="card">
+    <div class="card-head">
+      <h2>Recent certificates</h2>
+      <a href="{{ url_for('certificates_list') }}" class="link">View all records</a>
+    </div>
+    {% if stats.recent %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Student</th>
+              <th>Programme</th>
+              <th>Year</th>
+              <th>Issued</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in stats.recent %}
+              <tr>
+                <td><a href="{{ url_for('certificate_detail', cert_id=record.cert_id) }}" class="mono link">{{ record.cert_id }}</a></td>
+                <td>{{ record.student_name }}<br><span class="muted small">{{ record.matric_number }}</span></td>
+                <td>{{ record.degree }}<br><span class="muted small">{{ record.department }}</span></td>
+                <td>{{ record.year }}</td>
+                <td>{{ helpers.format_date(record.date_issued) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <strong>No certificates yet.</strong>
+        <p>Issue the first certificate to see it appear here.</p>
+        <a href="{{ url_for('issue_page') }}" class="btn btn-primary btn-sm">Issue certificate</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="card">
+    <div class="card-head"><h2>Faculties</h2></div>
+    {% if stats.by_faculty %}
+      <ul class="bar-list">
+        {% set max_count = stats.by_faculty|map(attribute='total')|max %}
+        {% for row in stats.by_faculty %}
+          <li>
+            <span class="bar-label">{{ row.faculty }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (row.total / max_count * 100)|round(1) }}%"></span></span>
+            <span class="bar-value">{{ row.total }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No faculty data yet.</p>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign in{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="container auth-grid">
+    <div class="auth-aside">
+      <span class="eyebrow">Administrator access</span>
+      <h1>Sign in to the registry</h1>
+      <p class="lead">Use your institutional administrator credentials to issue certificates, manage records and review
+        the audit trail.</p>
+      <ul class="check-list">
+        <li>Single and bulk certificate issuance</li>
+        <li>Download signed PDFs and Excel exports</li>
+        <li>Full audit log of verification attempts</li>
+      </ul>
+    </div>
+
+    <div class="card auth-card">
+      <form method="post" action="{{ url_for('login') }}" class="form" novalidate>
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        {{ csrf_field() }}
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" value="{{ email }}" autocomplete="username" required autofocus>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        <p class="form-hint">Need to check a certificate? <a href="{{ url_for('verify_page') }}">Use public
+            verification</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

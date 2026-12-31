@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ record.cert_id }}{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Certificate {{ record.cert_id }}</span>
+    <h1>{{ record.student_name }}</h1>
+    <p class="muted">{{ record.degree }} · {{ record.department }}, {{ record.faculty }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('certificate_pdf', cert_id=record.cert_id) }}" class="btn btn-primary">Download PDF</a>
+    <a href="{{ url_for('verify_certificate_page', cert_id=record.cert_id) }}" class="btn btn-outline">Public verification</a>
+    <a href="{{ url_for('certificates_list') }}" class="btn btn-ghost">Back to records</a>
+  </div>
+</section>
+
+<section class="container two-col">
+  <div class="card">
+    <div class="card-head">
+      <h2>Registry record</h2>
+      {% if verification.verified %}
+        <span class="badge badge-valid">Signature valid</span>
+      {% else %}
+        <span class="badge badge-invalid">Signature check failed</span>
+      {% endif %}
+    </div>
+    <dl class="detail-grid">
+      <div><dt>Certificate ID</dt><dd class="mono">{{ record.cert_id }}</dd></div>
+      <div><dt>Matriculation number</dt><dd>{{ record.matric_number }}</dd></div>
+      <div><dt>Faculty</dt><dd>{{ record.faculty }}</dd></div>
+      <div><dt>Department</dt><dd>{{ record.department }}</dd></div>
+      <div><dt>Degree</dt><dd>{{ record.degree }}</dd></div>
+      <div><dt>Class of degree</dt><dd>{{ record.grade }}</dd></div>
+      <div><dt>Academic year</dt><dd>{{ record.year }}</dd></div>
+      <div><dt>Date issued</dt><dd>{{ helpers.format_date(record.date_issued) }}</dd></div>
+      <div><dt>Issuance source</dt><dd><span class="badge badge-{{ record.issuance_source }}">{{ record.issuance_source }}</span></dd></div>
+      <div><dt>Recorded at</dt><dd>{{ record.created_at }}</dd></div>
+    </dl>
+  </div>
+
+  <aside class="card">
+    <div class="card-head"><h2>Signature</h2></div>
+    <p class="muted small">RSA-2048 / RSA-PSS / SHA-256 over the canonical certificate JSON.</p>
+    <pre class="signature-block">{{ record.signature }}</pre>
+    <div class="verification-box {{ 'is-valid' if verification.verified else 'is-invalid' }}">
+      <strong>{{ 'Authentic' if verification.verified else 'Not verified' }}</strong>
+      <p>{{ verification.message }}</p>
+    </div>
+  </aside>
+</section>
+{% endblock %}

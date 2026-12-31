@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Bulk issuance{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Issuance</span>
+    <h1>Bulk issuance from Excel</h1>
+    <p class="muted">Upload a workbook with one row per certificate. Rows are validated independently, so one bad row
+      does not stop the rest.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('download_template') }}" class="btn btn-outline">Download template</a>
+  </div>
+</section>
+
+<section class="container two-col">
+  <div class="card">
+    <form method="post" action="{{ url_for('bulk_issue_page') }}" enctype="multipart/form-data" class="form">
+      {{ csrf_field() }}
+      <div class="field">
+        <label for="excel_file">Excel workbook (.xlsx)</label>
+        <input type="file" id="excel_file" name="excel_file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        <span class="field-hint">Maximum file size: 25 MB.</span>
+      </div>
+      <button type="submit" class="btn btn-primary">Upload &amp; issue</button>
+    </form>
+  </div>
+
+  <aside class="card info-card">
+    <h2>Required columns</h2>
+    <p class="muted">The first row must contain these headers (spaces become underscores):</p>
+    <ul class="pill-list">
+      {% for column in helpers.EXCEL_COLUMNS %}
+      <li class="pill mono">{{ column }}</li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">Dates should be <span class="mono">YYYY-MM-DD</span>; academic years <span
+        class="mono">2024-2025</span>.</p>
+  </aside>
+</section>
+
+{% if result %}
+<section class="container result-section">
+  <div class="summary-grid">
+    <div class="summary-tile">
+      <span class="stat-label">Rows processed</span>
+      <strong class="stat-value">{{ result.total_rows }}</strong>
+    </div>
+    <div class="summary-tile summary-ok">
+      <span class="stat-label">Issued</span>
+      <strong class="stat-value">{{ result.success_count }}</strong>
+    </div>
+    <div class="summary-tile {{ 'summary-bad' if result.failure_count else '' }}">
+      <span class="stat-label">Failed</span>
+      <strong class="stat-value">{{ result.failure_count }}</strong>
+    </div>
+  </div>
+
+  {% if result.issued %}
+  <div class="card">
+    <div class="card-head">
+      <h2>Issued in this batch</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Certificate ID</th>
+            <th>Student</th>
+            <th>Matric number</th>
+            <th>Degree</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in result.issued %}
+          <tr>
+            <td class="mono">{{ record.cert_id }}</td>
+            <td>{{ record.student_name }}</td>
+            <td>{{ record.matric_number }}</td>
+            <td>{{ record.degree }}</td>
+            <td><a href="{{ url_for('certificate_detail', cert_id=record.cert_id) }}" class="link">Open</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if result.errors %}
+  <div class="card">
+    <div class="card-head">
+      <h2>Rows that could not be issued</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for error in result.errors %}
+          <tr>
+            <td class="mono">Row {{ error.row_number }}</td>
+            <td>{{ error.message }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Certificate records{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div>
+    <span class="eyebrow">Registry</span>
+    <h1>Certificate records</h1>
+    <p class="muted">{{ total }} certificate{{ '' if total == 1 else 's' }} found.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('export_excel', **request.args) }}" class="btn btn-outline">Export Excel</a>
+    <a href="{{ url_for('export_zip', **request.args) }}" class="btn btn-outline">Download PDFs (ZIP)</a>
+    <a href="{{ url_for('issue_page') }}" class="btn btn-primary">Issue certificate</a>
+  </div>
+</section>
+
+<section class="container">
+  <form method="get" action="{{ url_for('certificates_list') }}" class="card filter-form">
+    <div class="field">
+      <label for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ filters.query }}" placeholder="Name, matric number or certificate ID">
+    </div>
+    <div class="field">
+      <label for="faculty">Faculty</label>
+      <select id="faculty" name="faculty">
+        <option value="">All faculties</option>
+        {% for value in faculties %}
+          <option value="{{ value }}" {{ 'selected' if value == filters.faculty else '' }}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="year">Academic year</label>
+      <select id="year" name="year">
+        <option value="">All years</option>
+        {% for value in years %}
+          <option value="{{ value }}" {{ 'selected' if value == filters.year else '' }}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="source">Source</label>
+      <select id="source" name="source">
+        <option value="">All sources</option>
+        <option value="individual" {{ 'selected' if filters.source == 'individual' else '' }}>Individual</option>
+        <option value="bulk" {{ 'selected' if filters.source == 'bulk' else '' }}>Bulk</option>
+      </select>
+    </div>
+    <input type="hidden" name="department" value="{{ filters.department }}">
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary btn-sm">Apply filters</button>
+      <a href="{{ url_for('certificates_list') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <div class="card">
+    {% if records %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Student</th>
+              <th>Faculty / Department</th>
+              <th>Degree</th>
+              <th>Year</th>
+              <th>Date issued</th>
+              <th>Source</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in records %}
+              <tr>
+                <td><a href="{{ url_for('certificate_detail', cert_id=record.cert_id) }}" class="mono link">{{ record.cert_id }}</a></td>
+                <td>{{ record.student_name }}<br><span class="muted small">{{ record.matric_number }}</span></td>
+                <td>{{ record.faculty }}<br><span class="muted small">{{ record.department }}</span></td>
+                <td>{{ record.degree }}<br><span class="muted small">{{ record.grade }}</span></td>
+                <td>{{ record.year }}</td>
+                <td>{{ record.date_issued }}</td>
+                <td><span class="badge badge-{{ record.issuance_source }}">{{ record.issuance_source }}</span></td>
+                <td class="row-actions">
+                  <a href="{{ url_for('certificate_detail', cert_id=record.cert_id) }}" class="link">Open</a>
+                  <a href="{{ url_for('certificate_pdf', cert_id=record.cert_id) }}" class="link">PDF</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+          {% for number in range(1, pages + 1) %}
+            <a class="page-link {{ 'active' if number == page else '' }}"
+               href="{{ url_for('certificates_list', page=number, q=filters.query, faculty=filters.faculty, department=filters.department, year=filters.year, source=filters.source) }}">{{ number }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <strong>No certificates match your filters.</strong>
+        <p>Try clearing the search or filters.</p>
+        <a href="{{ url_for('certificates_list') }}" class="btn btn-outline btn-sm">Reset filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

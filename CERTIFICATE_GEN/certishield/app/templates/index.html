@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">Institutional certificate registry</span>
+      <h1>Academic awards that can be verified in seconds.</h1>
+      <p class="lead">
+        CertiShield issues digitally signed certificates, embeds a QR code that points to a public verification page,
+        and keeps an audit trail of every verification attempt.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('verify_page') }}" class="btn btn-primary">Verify a certificate</a>
+        {% if admin %}
+          <a href="{{ url_for('issue_page') }}" class="btn btn-outline">Issue a certificate</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline">Administrator sign in</a>
+        {% endif %}
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Certificates issued</dt><dd>{{ stats.total }}</dd></div>
+        <div><dt>Issued individually</dt><dd>{{ stats.by_source.get('individual', 0) }}</dd></div>
+        <div><dt>Issued in bulk</dt><dd>{{ stats.by_source.get('bulk', 0) }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <figure class="cert-card">
+        <div class="cert-card-inner">
+          <span class="cert-seal">
+            <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+              <path d="M16 2.5 27.5 6v8.4c0 6.6-4.5 12.4-11.5 15.1C9 26.9 4.5 21.1 4.5 14.5V6L16 2.5Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m11 15.8 3.4 3.4L21.4 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <p class="cert-kicker">{{ config.INSTITUTION_NAME }}</p>
+          <p class="cert-title">Certificate of Academic Award</p>
+          <p class="cert-name">Adebayo Olamiji</p>
+          <p class="cert-line">Bachelor of Engineering · Computer Engineering</p>
+          <div class="cert-foot">
+            <span class="cert-id">PSC12345678</span>
+            <span class="cert-qr"></span>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="container feature-grid" aria-label="How it works">
+  <article class="feature-card">
+    <span class="feature-icon">1</span>
+    <h3>Issue</h3>
+    <p>Register a single award or upload an Excel workbook to issue a cohort at once. Every record gets a unique certificate ID.</p>
+  </article>
+  <article class="feature-card">
+    <span class="feature-icon">2</span>
+    <h3>Sign</h3>
+    <p>Each certificate's fields are canonicalised and signed with RSA-PSS (SHA-256) using the institution's private key.</p>
+  </article>
+  <article class="feature-card">
+    <span class="feature-icon">3</span>
+    <h3>Verify</h3>
+    <p>Scan the QR code or enter the certificate ID. The registry recomputes the signature and reports authenticity instantly.</p>
+  </article>
+</section>
+
+{% if stats.recent %}
+<section class="container recent-section">
+  <div class="section-head">
+    <h2>Recently issued</h2>
+    <p class="muted">The latest entries in the registry.</p>
+  </div>
+  <div class="recent-grid">
+    {% for record in stats.recent %}
+      <div class="recent-card">
+        <span class="mono">{{ record.cert_id }}</span>
+        <strong>{{ record.student_name }}</strong>
+        <p class="muted">{{ record.degree }} · {{ record.year }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
