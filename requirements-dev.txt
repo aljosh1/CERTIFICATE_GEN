@@ -1,0 +1,2 @@
+-r CERTIFICATE_GEN/certishield/requirements.txt
+pytest>=8.0,<10.0
